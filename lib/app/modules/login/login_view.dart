@@ -245,49 +245,57 @@ class LoginView extends GetView<LoginController> {
                     );
                   }),
 
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 24),
 
-                  // Contact Us Dialer Row
-                  Center(
-                    child: InkWell(
-                      onTap: () => _openPhoneDialer('7434928577'),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Contact Us : ',
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textSecondaryLight,
-                              ),
-                            ),
-                            const Icon(
-                              Icons.call_rounded,
-                              size: 16,
-                              color: AppColors.primary,
-                            ),
-                            const SizedBox(width: 4),
-                            const Text(
-                              '7434928577',
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                                decoration: TextDecoration.underline,
-                                decorationColor: AppColors.primary,
-                              ),
-                            ),
-                          ],
+                  // Contact Us Prompt (Opens Phone Dial Pad on tap)
+                  Column(
+                    children: [
+                      Text(
+                        "Don't have an account?",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimaryLight,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 4),
+                      Text.rich(
+                        TextSpan(
+                          text: 'For account creation or inquiries, please ',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondaryLight,
+                            height: 1.4,
+                          ),
+                          children: [
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.baseline,
+                              baseline: TextBaseline.alphabetic,
+                              child: InkWell(
+                                onTap: () => _openPhoneDialer('7434928577'),
+                                borderRadius: BorderRadius.circular(4),
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 2),
+                                  child: Text(
+                                    'contact us',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.blue,
+                                      decoration: TextDecoration.underline,
+                                      decorationColor: Colors.blue,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const TextSpan(text: '.'),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 ],
               ),
