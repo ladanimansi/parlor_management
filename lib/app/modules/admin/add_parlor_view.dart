@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/constants/flow_type_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/translations/translation_service.dart';
 import 'admin_controller.dart';
 
 class AddParlorView extends GetView<AdminController> {
@@ -111,8 +112,8 @@ class AddParlorView extends GetView<AdminController> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Gender / Salon Type',
+                      Text(
+                        'gender_salon_type'.tr,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -121,47 +122,51 @@ class AddParlorView extends GetView<AdminController> {
                       ),
                       const SizedBox(height: 6),
                       Obx(
-                        () => DropdownButtonFormField<String>(
-                          value: controller.selectedGender.value,
-                          decoration: InputDecoration(
-                            hintText: 'Select Gender',
-                            prefixIcon: const Icon(Icons.wc_outlined, color: AppColors.primary, size: 20),
-                            filled: true,
-                            fillColor: const Color(0xFFF9FAFB),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                        () {
+                          final lang = TranslationService.currentLangRx.value;
+                          return DropdownButtonFormField<String>(
+                            key: ValueKey('gender_dd_${controller.selectedGender.value}_$lang'),
+                            initialValue: controller.selectedGender.value,
+                            decoration: InputDecoration(
+                              hintText: 'select_gender'.tr,
+                              prefixIcon: const Icon(Icons.wc_outlined, color: AppColors.primary, size: 20),
+                              filled: true,
+                              fillColor: const Color(0xFFF9FAFB),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                              ),
                             ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-                            ),
-                          ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'Female',
-                              child: Text('Female (Women / Ladies)'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'Male',
-                              child: Text('Male (Men / Gents)'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'Unisex',
-                              child: Text('Unisex (All)'),
-                            ),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
-                              controller.selectedGender.value = val;
-                            }
-                          },
-                        ),
+                            items: [
+                              DropdownMenuItem(
+                                value: 'Female',
+                                child: Text('female_label'.tr),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Male',
+                                child: Text('male_label'.tr),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Unisex',
+                                child: Text('unisex_label'.tr),
+                              ),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) {
+                                controller.selectedGender.value = val;
+                              }
+                            },
+                          );
+                        },
                       ),
                     ],
                   ),

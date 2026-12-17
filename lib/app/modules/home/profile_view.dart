@@ -110,7 +110,11 @@ class ProfileView extends StatelessWidget {
       radius: 12,
       onConfirm: () {
         final storage = GetStorage();
+        final savedLang = storage.read('app_language_code');
         storage.erase();
+        if (savedLang != null) {
+          storage.write('app_language_code', savedLang);
+        }
         Get.offAllNamed(Routes.LOGIN);
       },
     );
@@ -136,20 +140,34 @@ class ProfileView extends StatelessWidget {
   }
 
   Widget _buildLanguageTile(String title, String code, IconData icon) {
-    return ListTile(
-      leading: Icon(icon, color: AppColors.primary),
-      title: Text(title),
-      trailing: const Icon(Icons.chevron_right, size: 20),
-      onTap: () {
-        TranslationService.changeLocale(code);
-        Get.snackbar(
-          "language".tr,
-          "${"select_language".tr}: $title",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-          colorText: AppColors.primary,
-        );
-      },
-    );
+    return Obx(() {
+      final isSelected = TranslationService.currentLangRx.value == code;
+      return ListTile(
+        leading: Icon(
+          icon,
+          color: isSelected ? AppColors.primary : Colors.grey.shade600,
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? AppColors.primary : Colors.black87,
+          ),
+        ),
+        trailing: isSelected
+            ? const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 22)
+            : const Icon(Icons.chevron_right, size: 20),
+        onTap: () {
+          TranslationService.changeLocale(code);
+          Get.snackbar(
+            "language".tr,
+            "${"select_language".tr}: $title",
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+            colorText: AppColors.primary,
+          );
+        },
+      );
+    });
   }
 }

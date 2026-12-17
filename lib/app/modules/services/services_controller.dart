@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:get/get.dart';
+import '../../core/translations/dynamic_translation_service.dart';
 import '../../core/utils/parlor_session.dart';
 import '../../data/models/service_model.dart';
 
@@ -19,6 +21,17 @@ class ServicesController extends GetxController {
 
   final searchQuery = ''.obs;
 
+  String getLocalizedServiceName(ServiceModel service) {
+    return DynamicTranslationService.translate(
+      service.name,
+      i18nMap: service.nameI18n,
+    );
+  }
+
+  String getLocalizedCategoryName(String category, {Map<String, String>? i18nMap}) {
+    return DynamicTranslationService.translate(category, i18nMap: i18nMap);
+  }
+
   void setCategory(String category) {
     selectedCategory.value = category;
     _filterServices();
@@ -36,7 +49,15 @@ class ServicesController extends GetxController {
     }
     if (searchQuery.value.trim().isNotEmpty) {
       final q = searchQuery.value.toLowerCase().trim();
-      list = list.where((s) => s.name.toLowerCase().contains(q) || s.category.toLowerCase().contains(q)).toList();
+      list = list.where((s) {
+        if (s.name.toLowerCase().contains(q) || s.category.toLowerCase().contains(q)) {
+          return true;
+        }
+        if (s.nameI18n != null && s.nameI18n!.values.any((v) => v.toLowerCase().contains(q))) {
+          return true;
+        }
+        return false;
+      }).toList();
     }
     services.assignAll(list);
   }
@@ -45,12 +66,27 @@ class ServicesController extends GetxController {
   void addService(ServiceModel service) {
     allServices.add(service);
     _filterServices();
+    unawaited(_translateService(service));
   }
 
   void updateService(ServiceModel updatedService) {
     final index = allServices.indexWhere((s) => s.id == updatedService.id);
     if (index != -1) {
       allServices[index] = updatedService;
+      _filterServices();
+      unawaited(_translateService(updatedService));
+    }
+  }
+
+  Future<void> _translateService(ServiceModel service) async {
+    final nameI18n = await DynamicTranslationService.translateAll(service.name);
+    final catI18n = await DynamicTranslationService.translateAll(service.category);
+    final idx = allServices.indexWhere((s) => s.id == service.id);
+    if (idx != -1 && allServices[idx].name == service.name) {
+      allServices[idx] = allServices[idx].copyWith(
+        nameI18n: nameI18n,
+        categoryI18n: catI18n,
+      );
       _filterServices();
     }
   }

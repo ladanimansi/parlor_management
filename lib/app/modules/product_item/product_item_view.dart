@@ -14,12 +14,12 @@ class ProductItemView extends GetView<ProductItemController> {
   void _confirmDelete(BuildContext context, String id) {
     Get.dialog(
       AlertDialog(
-        title: const Text("Delete Product"),
-        content: const Text("Are you sure you want to delete this product?"),
+        title: Text("delete_product".tr),
+        content: Text("confirm_delete_product".tr),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text("Cancel"),
+            child: Text("cancel".tr),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -27,7 +27,7 @@ class ProductItemView extends GetView<ProductItemController> {
               controller.deleteItem(id);
               Get.back();
             },
-            child: const Text("Delete", style: TextStyle(color: Colors.white)),
+            child: Text("delete".tr, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -38,12 +38,12 @@ class ProductItemView extends GetView<ProductItemController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Products'),
+        title: Text('products'.tr),
         centerTitle: true,
       ),
       body: Obx(() {
         if (controller.items.isEmpty) {
-          return const Center(child: Text("No products found."));
+          return Center(child: Text("no_products_found".tr));
         }
         return ListView.builder(
           padding: const EdgeInsets.all(16.0),
@@ -53,26 +53,32 @@ class ProductItemView extends GetView<ProductItemController> {
             return Card(
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                title: Text(
-                  item["name"],
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text("Service: ${item['category']} | Price: ₹${item['price']}"),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit, color: AppColors.primary),
-                      onPressed: () => _showAddEditDialog(context, item: item),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => _confirmDelete(context, item["id"]),
-                    ),
-                  ],
-                ),
-              ),
+              child: Obx(() {
+                final localizedName = controller.getLocalizedName(item);
+                final localizedCat = controller.getLocalizedCategory(item);
+                return ListTile(
+                  title: Text(
+                    localizedName,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    "${"service_label".tr}: $localizedCat | ${"price".tr}: ₹${item['price']}",
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: AppColors.primary),
+                        onPressed: () => _showAddEditDialog(context, item: item),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () => _confirmDelete(context, item["id"]),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             );
           },
         );

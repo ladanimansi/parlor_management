@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/custom_widgets/custom_card.dart';
+import '../../core/translations/dynamic_translation_service.dart';
+import '../../core/translations/translation_service.dart';
 import '../../data/models/appointment_model.dart';
 import '../../routes/app_routes.dart';
 import '../services/services_controller.dart';
@@ -515,9 +517,9 @@ class OrdersView extends GetView<OrdersController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      "Filter Live Orders",
-                      style: TextStyle(
+                    Text(
+                      "filter_live_orders".tr,
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimaryLight,
@@ -529,7 +531,7 @@ class OrdersView extends GetView<OrdersController> {
                         Get.back();
                       },
                       icon: const Icon(Icons.refresh, size: 16, color: AppColors.primary),
-                      label: const Text("Reset All", style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                      label: Text("reset_all".tr, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -537,19 +539,19 @@ class OrdersView extends GetView<OrdersController> {
                 const SizedBox(height: 10),
 
                 // 1. Status Filter Section
-                const Text(
-                  "Filter by Status",
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimaryLight),
+                Text(
+                  "filter_by_status".tr,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimaryLight),
                 ),
                 const SizedBox(height: 8),
                 Obx(() {
                   final selected = controller.activeTab.value;
                   final options = [
-                    {'key': 'All', 'label': 'All Statuses'},
-                    {'key': 'Waiting', 'label': 'Waiting'},
-                    {'key': 'InProgress', 'label': 'In Progress'},
-                    {'key': 'PendingAllocation', 'label': 'Pending Staff'},
-                    {'key': 'Completed', 'label': 'Completed'},
+                    {'key': 'All', 'label': 'all_statuses'.tr},
+                    {'key': 'Waiting', 'label': 'waiting'.tr},
+                    {'key': 'InProgress', 'label': 'in_progress'.tr},
+                    {'key': 'PendingAllocation', 'label': 'pending_staff'.tr},
+                    {'key': 'Completed', 'label': 'completed'.tr},
                   ];
                   return Wrap(
                     spacing: 8,
@@ -577,20 +579,28 @@ class OrdersView extends GetView<OrdersController> {
                 const SizedBox(height: 18),
 
                 // 2. Service Filter Section
-                const Text(
-                  "Filter by Service",
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimaryLight),
+                Text(
+                  "filter_by_service".tr,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimaryLight),
                 ),
                 const SizedBox(height: 8),
                 Obx(() {
                   final services = controller.availableServices;
                   final selected = controller.selectedServiceFilter.value;
+                  final lang = TranslationService.currentLangRx.value;
+                  final cacheVer = DynamicTranslationService.cacheVersion.value;
+                  final validValue = services.contains(selected) ? selected : 'All';
                   return DropdownButtonFormField<String>(
-                    value: services.contains(selected) ? selected : 'All',
+                    key: ValueKey('order_svc_dd_${validValue}_${lang}_$cacheVer'),
+                    initialValue: validValue,
                     items: services.map((s) {
                       return DropdownMenuItem(
                         value: s,
-                        child: Text(s == 'All' ? 'All Services' : s),
+                        child: Text(
+                          s == 'All'
+                              ? 'all_services'.tr
+                              : DynamicTranslationService.translate(s),
+                        ),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -615,7 +625,7 @@ class OrdersView extends GetView<OrdersController> {
                       backgroundColor: AppColors.primary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text("Apply Filters", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    child: Text("apply_filters".tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
                 ),
               ],

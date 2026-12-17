@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/translations/dynamic_translation_service.dart';
+import '../../core/translations/translation_service.dart';
 import '../product_category/product_category_controller.dart';
 import 'product_item_controller.dart';
 
@@ -183,7 +185,7 @@ class _AddProductItemViewState extends State<AddProductItemView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? "Edit Product" : "Add Product"),
+        title: Text(isEdit ? "edit_product".tr : "add_product".tr),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -194,8 +196,8 @@ class _AddProductItemViewState extends State<AddProductItemView> {
             TextField(
               controller: nameController,
               decoration: InputDecoration(
-                hintText: "E.g., Herbal Kit, Gold Facial Kit, Serum...",
-                labelText: "Product Name",
+                hintText: "product_name_hint".tr,
+                labelText: "product_name".tr,
                 prefixIcon: const Icon(Icons.inventory_2_outlined, color: AppColors.primary),
                 filled: true,
                 fillColor: Colors.grey[50],
@@ -216,7 +218,7 @@ class _AddProductItemViewState extends State<AddProductItemView> {
               controller: priceController,
               decoration: InputDecoration(
                 hintText: "E.g., 1500",
-                labelText: "Price",
+                labelText: "price".tr,
                 prefixIcon: const Icon(Icons.currency_rupee, color: AppColors.primary),
                 filled: true,
                 fillColor: Colors.grey[50],
@@ -245,16 +247,20 @@ class _AddProductItemViewState extends State<AddProductItemView> {
                 selectedCategory = servicesList.first;
               }
 
+              final lang = TranslationService.currentLangRx.value;
+              final cacheVer = DynamicTranslationService.cacheVersion.value;
+
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      value: selectedCategory,
+                      key: ValueKey('prod_svc_dd_${selectedCategory}_${lang}_$cacheVer'),
+                      initialValue: selectedCategory,
                       icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
                       decoration: InputDecoration(
-                        labelText: "Service",
-                        hintText: "Select Service",
+                        labelText: "service_label".tr,
+                        hintText: "select_service".tr,
                         prefixIcon: const Icon(Icons.spa_outlined, color: AppColors.primary),
                         filled: true,
                         fillColor: Colors.grey[50],
@@ -268,10 +274,16 @@ class _AddProductItemViewState extends State<AddProductItemView> {
                         ),
                         contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
                       ),
-                      items: servicesList.map((serviceName) {
+                      items: categoryController.categories.map((cat) {
+                        final serviceName = cat["name"]?.toString() ?? "";
+                        final rawI18n = cat["name_i18n"];
+                        final Map<String, dynamic>? i18nMap =
+                            rawI18n is Map ? Map<String, dynamic>.from(rawI18n) : null;
                         return DropdownMenuItem<String>(
                           value: serviceName,
-                          child: Text(serviceName),
+                          child: Text(
+                            DynamicTranslationService.translate(serviceName, i18nMap: i18nMap),
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -313,7 +325,7 @@ class _AddProductItemViewState extends State<AddProductItemView> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 elevation: 2,
-                shadowColor: AppColors.primary.withOpacity(0.4),
+                shadowColor: AppColors.primary.withValues(alpha: 0.4),
               ),
               onPressed: () {
                 if (nameController.text.isNotEmpty && priceController.text.isNotEmpty && selectedCategory != null) {
@@ -326,8 +338,8 @@ class _AddProductItemViewState extends State<AddProductItemView> {
                 }
               },
               child: Text(
-                isEdit ? "Update Product" : "Save Product", 
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)
+                isEdit ? "update_product".tr : "save_product".tr,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],

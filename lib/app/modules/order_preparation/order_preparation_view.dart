@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/custom_widgets/custom_card.dart';
+import '../../core/translations/dynamic_translation_service.dart';
 import 'order_preparation_controller.dart';
 
 class OrderPreparationView extends GetView<OrderPreparationController> {
@@ -75,13 +76,13 @@ class OrderPreparationView extends GetView<OrderPreparationController> {
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
                     child: ChoiceChip(
-                      label: Text(
-                        cat.tr,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: isSelected ? Colors.white : AppColors.textSecondaryLight,
-                        ),
-                      ),
+                      label: Obx(() => Text(
+                            DynamicTranslationService.translate(cat),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: isSelected ? Colors.white : AppColors.textSecondaryLight,
+                            ),
+                          )),
                       selected: isSelected,
                       selectedColor: AppColors.primary,
                       backgroundColor: Colors.white,
@@ -158,7 +159,12 @@ class OrderPreparationView extends GetView<OrderPreparationController> {
                                 ),
                               ),
                               title: Text(
-                                item['name']?.toString() ?? '',
+                                DynamicTranslationService.translate(
+                                  item['name']?.toString() ?? '',
+                                  i18nMap: item['name_i18n'] is Map
+                                      ? Map<String, dynamic>.from(item['name_i18n'])
+                                      : null,
+                                ),
                                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                               ),
                               subtitle: Padding(
@@ -172,7 +178,12 @@ class OrderPreparationView extends GetView<OrderPreparationController> {
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        item['category']?.toString() ?? '',
+                                        DynamicTranslationService.translate(
+                                          item['category']?.toString() ?? '',
+                                          i18nMap: item['category_i18n'] is Map
+                                              ? Map<String, dynamic>.from(item['category_i18n'])
+                                              : null,
+                                        ),
                                         style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                                       ),
                                     ),

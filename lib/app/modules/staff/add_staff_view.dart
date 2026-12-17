@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/translations/dynamic_translation_service.dart';
 import 'add_staff_controller.dart';
 
 class AddStaffView extends GetView<AddStaffController> {
@@ -143,13 +144,13 @@ class AddStaffView extends GetView<AddStaffController> {
                       children: categories.map((cat) {
                         final isSelected = controller.isCategorySelected(cat);
                         return FilterChip(
-                          label: Text(
-                            cat,
-                            style: TextStyle(
-                              color: isSelected ? Colors.white : AppColors.textSecondaryLight,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          label: Obx(() => Text(
+                                DynamicTranslationService.translate(cat),
+                                style: TextStyle(
+                                  color: isSelected ? Colors.white : AppColors.textSecondaryLight,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              )),
                           selected: isSelected,
                           selectedColor: AppColors.primary,
                           checkmarkColor: Colors.white,

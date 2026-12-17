@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class ParlorSession {
@@ -23,31 +24,27 @@ class ParlorSession {
     return 'bridal_orders';
   }
 
-  /// Returns readable display title for bridal/groom flow
-  static String get bridalFlowDefaultTitle {
-    if (isMale) return 'Groom Orders';
-    if (isUnisex) return 'Bridal & Groom Orders';
-    return 'Bridal Orders';
-  }
+  /// Returns localized display title for bridal/groom flow
+  static String get bridalFlowDefaultTitle => bridalFlowKey.tr;
 
   /// Returns localized badge title for profile & status
   static String get parlorTypeBadgeText {
-    if (isMale) return '💈 Gents Salon';
-    if (isUnisex) return '✂️ Unisex Salon';
-    return '🌸 Ladies Parlor';
+    if (isMale) return 'gents_salon'.tr;
+    if (isUnisex) return 'unisex_salon'.tr;
+    return 'ladies_parlor'.tr;
   }
 
   /// Dynamic hint for adding new services
   static String get serviceNameHint {
-    if (isMale) return 'E.g., Hair Cut, Beard Trim, Shave, De-Tan...';
-    if (isUnisex) return 'E.g., Hair Cut, Shave, Facial, Hair Spa...';
-    return 'E.g., Hair Cut, Facial, Eyebrow, Waxing...';
+    if (isMale) return 'service_hint_male'.tr;
+    if (isUnisex) return 'service_hint_unisex'.tr;
+    return 'service_hint_female'.tr;
   }
 
   /// Dynamic subtitle for services menu
   static String get serviceSubtitle {
-    if (isMale) return 'Hair Cut, Beard Trim, Shave, etc.';
-    if (isUnisex) return 'Hair Cut, Shave, Facial, etc.';
-    return 'Hair Cut, Facial, Eyebrow, etc.';
+    if (isMale) return 'service_subtitle_male'.tr;
+    if (isUnisex) return 'service_subtitle_unisex'.tr;
+    return 'service_subtitle_female'.tr;
   }
 }

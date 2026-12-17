@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_colors.dart';
 import 'login_controller.dart';
 
@@ -54,7 +55,7 @@ class LoginView extends GetView<LoginController> {
 
                   // Title & Subtitle
                   const Text(
-                    'MannS Parlor',
+                    'Maans Salon',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 28,
@@ -243,6 +244,51 @@ class LoginView extends GetView<LoginController> {
                       ),
                     );
                   }),
+
+                  const SizedBox(height: 22),
+
+                  // Contact Us Dialer Row
+                  Center(
+                    child: InkWell(
+                      onTap: () => _openPhoneDialer('7434928577'),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Contact Us : ',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.textSecondaryLight,
+                              ),
+                            ),
+                            const Icon(
+                              Icons.call_rounded,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            const Text(
+                              '7434928577',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -250,5 +296,29 @@ class LoginView extends GetView<LoginController> {
         ),
       ),
     );
+  }
+
+  Future<void> _openPhoneDialer(String phoneNumber) async {
+    final uri = Uri(scheme: 'tel', path: phoneNumber);
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        Get.snackbar(
+          'Dialer Unavailable',
+          'Could not open phone dialer for $phoneNumber',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.error.withValues(alpha: 0.1),
+          colorText: AppColors.error,
+        );
+      }
+    } catch (_) {
+      Get.snackbar(
+        'Dialer Unavailable',
+        'Could not open phone dialer for $phoneNumber',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.error.withValues(alpha: 0.1),
+        colorText: AppColors.error,
+      );
+    }
   }
 }

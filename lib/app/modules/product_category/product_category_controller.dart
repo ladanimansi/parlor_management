@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import '../../core/translations/dynamic_translation_service.dart';
 import '../../core/utils/parlor_session.dart';
 
 class ProductCategoryController extends GetxController {
@@ -13,6 +14,7 @@ class ProductCategoryController extends GetxController {
   final RxList<Map<String, dynamic>> categories = <Map<String, dynamic>>[].obs;
   final RxString searchQuery = ''.obs;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _categorySubscription;
+  final Set<String> _backfilledIds = <String>{};
 
   List<Map<String, dynamic>> get filteredCategories {
     if (searchQuery.value.trim().isEmpty) {
@@ -21,8 +23,24 @@ class ProductCategoryController extends GetxController {
     final q = searchQuery.value.toLowerCase().trim();
     return categories.where((c) {
       final name = (c['name'] ?? '').toString().toLowerCase();
-      return name.contains(q);
+      if (name.contains(q)) return true;
+      final i18n = c['name_i18n'];
+      if (i18n is Map) {
+        for (final val in i18n.values) {
+          if (val.toString().toLowerCase().contains(q)) return true;
+        }
+      }
+      return false;
     }).toList();
+  }
+
+  /// Returns localized name for a category/service document
+  String getLocalizedName(Map<String, dynamic> category) {
+    final name = (category['name'] ?? '').toString();
+    final rawI18n = category['name_i18n'];
+    final Map<String, dynamic>? i18nMap =
+        rawI18n is Map ? Map<String, dynamic>.from(rawI18n) : null;
+    return DynamicTranslationService.translate(name, i18nMap: i18nMap);
   }
 
   void setSearchQuery(String q) {
@@ -101,11 +119,30 @@ class ProductCategoryController extends GetxController {
       _categorySubscription = _categoryCollection.snapshots().listen(
         (snapshot) {
           if (snapshot.docs.isNotEmpty) {
-            categories.assignAll(snapshot.docs.map((doc) {
+            final loaded = snapshot.docs.map((doc) {
               final data = doc.data();
               data['id'] = doc.id;
               return data;
-            }).toList());
+            }).toList();
+            categories.assignAll(loaded);
+
+            // Backfill missing or legacy v1 name_i18n on existing Firestore items
+            for (final docData in loaded) {
+              final id = (docData['id'] ?? '').toString();
+              final name = (docData['name'] ?? '').toString().trim();
+              final i18n = docData['name_i18n'];
+              final needsV2 = i18n == null ||
+                  i18n is! Map ||
+                  i18n.isEmpty ||
+                  i18n['v'] != DynamicTranslationService.i18nVersion;
+              if (id.isNotEmpty &&
+                  name.isNotEmpty &&
+                  needsV2 &&
+                  !_backfilledIds.contains(id)) {
+                _backfilledIds.add(id);
+                _translateAndPersistCategory(id, name);
+              }
+            }
           }
         },
         onError: (err) {
@@ -121,13 +158,40 @@ class ProductCategoryController extends GetxController {
     }
   }
 
-  void addCategory(String name) async {
-    if (name.trim().isEmpty) return;
+  Future<void> _translateAndPersistCategory(String id, String name) async {
+    final i18nMap = await DynamicTranslationService.translateAll(name);
+    final index = categories.indexWhere((cat) => cat["id"] == id);
+    if (index != -1 && (categories[index]["name"] ?? '').toString().trim() == name) {
+      categories[index]["name_i18n"] = i18nMap;
+      categories.refresh();
+    }
+    try {
+      await _categoryCollection.doc(id).update({"name_i18n": i18nMap});
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error saving name_i18n to Firestore: $e');
+      }
+    }
+  }
+
+  void addCategory(String name, {bool status = true}) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
     final id = DateTime.now().millisecondsSinceEpoch.toString();
+    _backfilledIds.add(id);
+    final initialI18n = DynamicTranslationService.getCachedMap(trimmed) ??
+        {
+          "en": trimmed,
+          "hi": trimmed,
+          "gu": trimmed,
+          "v": DynamicTranslationService.i18nVersion,
+        };
+
     final newCategory = {
       "id": id,
-      "name": name.trim(),
-      "status": true,
+      "name": trimmed,
+      "name_i18n": initialI18n,
+      "status": status,
     };
     categories.add(newCategory);
 
@@ -138,23 +202,44 @@ class ProductCategoryController extends GetxController {
         print('Error adding category to Firestore: $e');
       }
     }
+
+    unawaited(_translateAndPersistCategory(id, trimmed));
   }
 
-  void editCategory(String id, String newName) async {
-    if (newName.trim().isEmpty) return;
+  void editCategory(String id, String newName, {bool? status}) async {
+    final trimmed = newName.trim();
+    if (trimmed.isEmpty) return;
+    _backfilledIds.add(id);
+
+    final initialI18n = DynamicTranslationService.getCachedMap(trimmed);
     final index = categories.indexWhere((cat) => cat["id"] == id);
     if (index != -1) {
-      categories[index]["name"] = newName.trim();
+      categories[index]["name"] = trimmed;
+      if (initialI18n != null) {
+        categories[index]["name_i18n"] = initialI18n;
+      }
+      if (status != null) {
+        categories[index]["status"] = status;
+      }
       categories.refresh();
     }
 
     try {
-      await _categoryCollection.doc(id).update({"name": newName.trim()});
+      final Map<String, dynamic> updateData = {"name": trimmed};
+      if (initialI18n != null) {
+        updateData["name_i18n"] = initialI18n;
+      }
+      if (status != null) {
+        updateData["status"] = status;
+      }
+      await _categoryCollection.doc(id).update(updateData);
     } catch (e) {
       if (kDebugMode) {
         print('Error editing category in Firestore: $e');
       }
     }
+
+    unawaited(_translateAndPersistCategory(id, trimmed));
   }
 
   void deleteCategory(String id) async {

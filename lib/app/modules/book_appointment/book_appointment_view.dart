@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/translations/dynamic_translation_service.dart';
+import '../../core/translations/translation_service.dart';
 import '../../core/utils/parlor_session.dart';
 import '../../data/models/appointment_model.dart';
 import 'book_appointment_controller.dart';
@@ -1069,7 +1071,9 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
                                 child: Text(
                                   controller.selectedServices.isEmpty
                                       ? "select_service".tr
-                                      : "${controller.selectedServices.length} categories chosen",
+                                      : "categories_chosen".trParams({
+                                          'count': '${controller.selectedServices.length}',
+                                        }),
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: controller.selectedServices.isEmpty
@@ -1164,14 +1168,14 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              categoryName,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.secondary,
-                              ),
-                            ),
+                            Obx(() => Text(
+                                  DynamicTranslationService.translate(categoryName),
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.secondary,
+                                  ),
+                                )),
                             const SizedBox(width: 4),
                             InkWell(
                               onTap: () => controller.toggleService(categoryName),
@@ -1211,56 +1215,61 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
       title: "status".tr,
       icon: Icons.flag_rounded,
       child: Obx(
-        () => DropdownButtonFormField<String>(
-          initialValue: controller.statuses.contains(controller.selectedStatus.value)
+        () {
+          final lang = TranslationService.currentLangRx.value;
+          final validStatus = controller.statuses.contains(controller.selectedStatus.value)
               ? controller.selectedStatus.value
-              : 'Waiting',
-          items: controller.statuses.map((s) {
-            final dummyApp = AppointmentModel(
-              id: '',
-              clientName: '',
-              mobileNumber: '',
-              serviceName: '',
-              category: '',
-              visitingDateTime: DateTime.now(),
-              bookingDateTime: DateTime.now(),
-              status: s,
-              amount: 0,
-            );
-            return DropdownMenuItem(
-              value: s,
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: dummyApp.statusColor,
-                      shape: BoxShape.circle,
+              : 'Waiting';
+          return DropdownButtonFormField<String>(
+            key: ValueKey('booking_status_dd_${validStatus}_$lang'),
+            initialValue: validStatus,
+            items: controller.statuses.map((s) {
+              final dummyApp = AppointmentModel(
+                id: '',
+                clientName: '',
+                mobileNumber: '',
+                serviceName: '',
+                category: '',
+                visitingDateTime: DateTime.now(),
+                bookingDateTime: DateTime.now(),
+                status: s,
+                amount: 0,
+              );
+              return DropdownMenuItem(
+                value: s,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: dummyApp.statusColor,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    dummyApp.statusKey.tr,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.secondary,
+                    const SizedBox(width: 8),
+                    Text(
+                      dummyApp.statusKey.tr.replaceAll('\n', ' '),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.secondary,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-          onChanged: (v) {
-            if (v != null) controller.updateStatus(v);
-          },
-          decoration: _salonInputDecoration(
-            labelText: "status".tr,
-            prefixIcon: Icons.info_outline_rounded,
-          ),
-          icon: const Icon(Icons.arrow_drop_down_rounded),
-        ),
+                  ],
+                ),
+              );
+            }).toList(),
+            onChanged: (v) {
+              if (v != null) controller.updateStatus(v);
+            },
+            decoration: _salonInputDecoration(
+              labelText: "status".tr,
+              prefixIcon: Icons.info_outline_rounded,
+            ),
+            icon: const Icon(Icons.arrow_drop_down_rounded),
+          );
+        },
       ),
     );
   }
@@ -1651,7 +1660,7 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               child: TextField(
                 decoration: _salonInputDecoration(
-                  labelText: "Search service...",
+                  labelText: "search_service_hint".tr,
                   prefixIcon: Icons.search_rounded,
                 ),
                 onChanged: (val) => controller.serviceSearchQuery.value = val,
@@ -1676,15 +1685,15 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
                             color: Colors.grey.shade400,
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            "No categories found",
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
+                          Text(
+                            "no_categories_available".tr,
+                            style: const TextStyle(color: Colors.grey, fontSize: 13),
                           ),
                           const SizedBox(height: 12),
                           ElevatedButton.icon(
                             onPressed: () => _showQuickAddCategoryDialog(context),
                             icon: const Icon(Icons.add_rounded, size: 16),
-                            label: const Text("Add Category"),
+                            label: Text("add_category".tr),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -1707,18 +1716,18 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
                         categoryName,
                       );
                       return CheckboxListTile(
-                        title: Text(
-                          categoryName,
-                          style: TextStyle(
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
-                            fontSize: 14,
-                            color: isSelected
-                                ? AppColors.primary
-                                : AppColors.secondary,
-                          ),
-                        ),
+                        title: Obx(() => Text(
+                              DynamicTranslationService.translate(categoryName),
+                              style: TextStyle(
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
+                                fontSize: 14,
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.secondary,
+                              ),
+                            )),
                         value: isSelected,
                         activeColor: AppColors.primary,
                         checkboxShape: RoundedRectangleBorder(

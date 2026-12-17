@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../data/models/service_model.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/translations/dynamic_translation_service.dart';
+import '../../core/translations/translation_service.dart';
 import 'services_controller.dart';
 
 class ServicesView extends GetView<ServicesController> {
@@ -26,7 +28,7 @@ class ServicesView extends GetView<ServicesController> {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          "Services & Treatments",
+          "services_and_treatments".tr,
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -36,10 +38,7 @@ class ServicesView extends GetView<ServicesController> {
         centerTitle: true,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1.0),
-          child: Container(
-            color: Colors.grey.shade200,
-            height: 1.0,
-          ),
+          child: Container(color: Colors.grey.shade200, height: 1.0),
         ),
         actions: [
           Obx(() {
@@ -48,7 +47,7 @@ class ServicesView extends GetView<ServicesController> {
               padding: const EdgeInsets.only(right: 16),
               child: Center(
                 child: Text(
-                  "$count ${count == 1 ? 'Service' : 'Services'}",
+                  "$count ${count == 1 ? 'service_singular'.tr : 'services_plural'.tr}",
                   style: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -90,7 +89,7 @@ class ServicesView extends GetView<ServicesController> {
                         color: AppColors.textPrimaryLight,
                       ),
                       decoration: InputDecoration(
-                        hintText: "Search services (e.g. Haircut, Facial, Spa)...",
+                        hintText: "search_services_hint".tr,
                         hintStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: Colors.grey.shade400,
@@ -107,7 +106,11 @@ class ServicesView extends GetView<ServicesController> {
                         onTap: () => controller.setSearchQuery(''),
                         child: const Padding(
                           padding: EdgeInsets.all(4.0),
-                          child: Icon(Icons.clear_rounded, size: 15, color: Colors.grey),
+                          child: Icon(
+                            Icons.clear_rounded,
+                            size: 15,
+                            color: Colors.grey,
+                          ),
                         ),
                       );
                     }
@@ -129,9 +132,9 @@ class ServicesView extends GetView<ServicesController> {
               if (controller.allServices.isEmpty) {
                 return _buildEmptyState(
                   context,
-                  title: "No Services Available",
-                  subtitle: "Add your first salon service to create your treatment rate list.",
-                  buttonText: "Add First Service",
+                  title: "no_services_added".tr,
+                  subtitle: "add_salon_services_sub".tr,
+                  buttonText: "add_first_service".tr,
                   onAction: () => _showServiceForm(),
                 );
               }
@@ -139,9 +142,9 @@ class ServicesView extends GetView<ServicesController> {
               if (controller.services.isEmpty) {
                 return _buildEmptyState(
                   context,
-                  title: "No Matching Services",
-                  subtitle: "No service found matching your filter.",
-                  buttonText: "Show All Services",
+                  title: "no_matching_services".tr,
+                  subtitle: "no_service_found_for".tr,
+                  buttonText: "show_all_services".tr,
                   onAction: () {
                     controller.setCategory('All');
                     controller.setSearchQuery('');
@@ -186,28 +189,40 @@ class ServicesView extends GetView<ServicesController> {
           final category = controller.categories[index];
           return Obx(() {
             final isSelected = controller.selectedCategory.value == category;
+            final displayCat = DynamicTranslationService.translate(category);
             return Padding(
               padding: const EdgeInsets.only(right: 6),
               child: InkWell(
                 onTap: () => controller.setCategory(category),
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary : const Color(0xFFF6F7F9),
+                    color: isSelected
+                        ? AppColors.primary
+                        : const Color(0xFFF6F7F9),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : Colors.grey.shade200,
+                      color: isSelected
+                          ? AppColors.primary
+                          : Colors.grey.shade200,
                       width: 0.8,
                     ),
                   ),
                   child: Center(
                     child: Text(
-                      category,
+                      displayCat,
                       style: GoogleFonts.poppins(
                         fontSize: 11.5,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                        color: isSelected ? Colors.white : AppColors.textPrimaryLight,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textPrimaryLight,
                       ),
                     ),
                   ),
@@ -244,41 +259,50 @@ class ServicesView extends GetView<ServicesController> {
 
                 // Name, Category & Duration
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        service.name,
-                        style: GoogleFonts.poppins(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimaryLight,
-                        ),
-                      ),
-                      const SizedBox(height: 1),
-                      Row(
-                        children: [
-                          Text(
-                            service.category,
-                            style: GoogleFonts.poppins(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.primary,
-                            ),
+                  child: Obx(() {
+                    final displayName = controller.getLocalizedServiceName(
+                      service,
+                    );
+                    final displayCat = controller.getLocalizedCategoryName(
+                      service.category,
+                      i18nMap: service.categoryI18n,
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimaryLight,
                           ),
-                          if (service.duration.isNotEmpty) ...[
+                        ),
+                        const SizedBox(height: 1),
+                        Row(
+                          children: [
                             Text(
-                              "  •  ${service.duration}",
+                              displayCat,
                               style: GoogleFonts.poppins(
                                 fontSize: 10.5,
-                                color: AppColors.textSecondaryLight,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.primary,
                               ),
                             ),
+                            if (service.duration.isNotEmpty) ...[
+                              Text(
+                                "  •  ${service.duration}",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 10.5,
+                                  color: AppColors.textSecondaryLight,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    );
+                  }),
                 ),
 
                 const SizedBox(width: 10),
@@ -301,7 +325,10 @@ class ServicesView extends GetView<ServicesController> {
                   color: Colors.grey.shade400,
                   onPressed: () => _showServiceOptions(service),
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+                  constraints: const BoxConstraints(
+                    minWidth: 26,
+                    minHeight: 26,
+                  ),
                 ),
               ],
             ),
@@ -320,6 +347,7 @@ class ServicesView extends GetView<ServicesController> {
   }
 
   void _showServiceOptions(ServiceModel service) {
+    final displayName = controller.getLocalizedServiceName(service);
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(20),
@@ -340,7 +368,7 @@ class ServicesView extends GetView<ServicesController> {
             ),
             const SizedBox(height: 16),
             Text(
-              service.name,
+              displayName,
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -349,10 +377,16 @@ class ServicesView extends GetView<ServicesController> {
             ),
             const SizedBox(height: 14),
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              leading: const Icon(
+                Icons.edit_outlined,
+                color: AppColors.primary,
+              ),
               title: Text(
-                "Edit Service",
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14),
+                "edit_service".tr,
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
               onTap: () {
                 Get.back();
@@ -360,9 +394,12 @@ class ServicesView extends GetView<ServicesController> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+              leading: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.error,
+              ),
               title: Text(
-                "Delete Service",
+                "delete_service".tr,
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
@@ -371,7 +408,7 @@ class ServicesView extends GetView<ServicesController> {
               ),
               onTap: () {
                 Get.back();
-                _confirmDelete(service.id, service.name);
+                _confirmDelete(service.id, displayName);
               },
             ),
             const SizedBox(height: 10),
@@ -391,7 +428,7 @@ class ServicesView extends GetView<ServicesController> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Delete Service",
+                "delete_service".tr,
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -400,7 +437,7 @@ class ServicesView extends GetView<ServicesController> {
               ),
               const SizedBox(height: 8),
               Text(
-                "Are you sure you want to delete '$name'?",
+                "${"confirm_remove_service".tr} '$name'?",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 13,
@@ -414,7 +451,7 @@ class ServicesView extends GetView<ServicesController> {
                   TextButton(
                     onPressed: () => Get.back(),
                     child: Text(
-                      "Cancel",
+                      "cancel".tr,
                       style: GoogleFonts.poppins(
                         color: Colors.grey.shade600,
                         fontWeight: FontWeight.w600,
@@ -436,7 +473,7 @@ class ServicesView extends GetView<ServicesController> {
                       Get.back();
                     },
                     child: Text(
-                      "Delete",
+                      "delete".tr,
                       style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -451,10 +488,21 @@ class ServicesView extends GetView<ServicesController> {
 
   void _showServiceForm({ServiceModel? service}) {
     final nameController = TextEditingController(text: service?.name ?? "");
-    final priceController = TextEditingController(text: service?.price.toString() ?? "");
-    final durationController = TextEditingController(text: service?.duration ?? "");
-    String category = service?.category ?? controller.categories.firstWhere((c) => c != 'All', orElse: () => 'Hair');
-    final selectedProductIds = RxList<String>(service?.requiredProductIds ?? []);
+    final priceController = TextEditingController(
+      text: service?.price.toString() ?? "",
+    );
+    final durationController = TextEditingController(
+      text: service?.duration ?? "",
+    );
+    String category =
+        service?.category ??
+        controller.categories.firstWhere(
+          (c) => c != 'All',
+          orElse: () => 'Hair',
+        );
+    final selectedProductIds = RxList<String>(
+      service?.requiredProductIds ?? [],
+    );
 
     Get.bottomSheet(
       isScrollControlled: true,
@@ -486,7 +534,7 @@ class ServicesView extends GetView<ServicesController> {
               ),
               const SizedBox(height: 16),
               Text(
-                service == null ? "Add Service" : "Edit Service",
+                service == null ? "add_service".tr : "edit_service".tr,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 17,
@@ -500,11 +548,20 @@ class ServicesView extends GetView<ServicesController> {
                 controller: nameController,
                 style: GoogleFonts.poppins(fontSize: 13.5),
                 decoration: InputDecoration(
-                  labelText: "Service Name",
+                  labelText: "service_name".tr,
                   hintText: "e.g. Haircut, Gold Facial, Spa",
-                  prefixIcon: const Icon(Icons.spa_outlined, color: AppColors.primary, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  prefixIcon: const Icon(
+                    Icons.spa_outlined,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -514,11 +571,20 @@ class ServicesView extends GetView<ServicesController> {
                 keyboardType: TextInputType.number,
                 style: GoogleFonts.poppins(fontSize: 13.5),
                 decoration: InputDecoration(
-                  labelText: "Price (₹)",
+                  labelText: "price_rs".tr,
                   hintText: "e.g. 500",
-                  prefixIcon: const Icon(Icons.currency_rupee_rounded, color: AppColors.primary, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  prefixIcon: const Icon(
+                    Icons.currency_rupee_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -527,34 +593,51 @@ class ServicesView extends GetView<ServicesController> {
                 controller: durationController,
                 style: GoogleFonts.poppins(fontSize: 13.5),
                 decoration: InputDecoration(
-                  labelText: "Duration",
-                  hintText: "e.g. 30 min, 1 hour",
-                  prefixIcon: const Icon(Icons.schedule_rounded, color: AppColors.primary, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  labelText: "duration".tr,
+                  hintText: "duration_hint".tr,
+                  prefixIcon: const Icon(
+                    Icons.schedule_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
 
-              DropdownButtonFormField<String>(
-                initialValue: category,
-                items: controller.categories
-                    .where((c) => c != 'All')
-                    .map((c) => DropdownMenuItem(
-                          value: c,
-                          child: Text(c, style: GoogleFonts.poppins(fontSize: 13.5)),
-                        ))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) category = val;
-                },
-                decoration: InputDecoration(
-                  labelText: "Category",
-                  prefixIcon: const Icon(Icons.category_outlined, color: AppColors.primary, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-              ),
+              Obx(() {
+                final lang = TranslationService.currentLangRx.value;
+                final cacheVer = DynamicTranslationService.cacheVersion.value;
+                return DropdownButtonFormField<String>(
+                  key: ValueKey('svc_cat_dd_${category}_${lang}_$cacheVer'),
+                  initialValue: category,
+                  items: controller.categories
+                      .where((c) => c != 'All')
+                      .map((c) => DropdownMenuItem(
+                            value: c,
+                            child: Text(
+                              DynamicTranslationService.translate(c),
+                              style: GoogleFonts.poppins(fontSize: 13.5),
+                            ),
+                          ))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) category = val;
+                  },
+                  decoration: InputDecoration(
+                    labelText: "category".tr,
+                    prefixIcon: const Icon(Icons.category_outlined, color: AppColors.primary, size: 20),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  ),
+                );
+              }),
               const SizedBox(height: 20),
 
               ElevatedButton(
@@ -562,13 +645,17 @@ class ServicesView extends GetView<ServicesController> {
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   elevation: 0,
                 ),
                 onPressed: () {
                   if (nameController.text.trim().isEmpty) return;
                   final newService = ServiceModel(
-                    id: service?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                    id:
+                        service?.id ??
+                        DateTime.now().millisecondsSinceEpoch.toString(),
                     name: nameController.text.trim(),
                     price: double.tryParse(priceController.text) ?? 0.0,
                     duration: durationController.text.trim(),
@@ -584,8 +671,11 @@ class ServicesView extends GetView<ServicesController> {
                   Get.back();
                 },
                 child: Text(
-                  service == null ? "Save Service" : "Update Service",
-                  style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+                  service == null ? "save_service".tr : "update_service".tr,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -632,9 +722,14 @@ class ServicesView extends GetView<ServicesController> {
             OutlinedButton(
               onPressed: onAction,
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 side: const BorderSide(color: AppColors.primary, width: 0.8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
               ),
               child: Text(
                 buttonText,

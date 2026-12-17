@@ -58,7 +58,7 @@ class MenuView extends GetView<MenuController> {
         children: [
           // 1. Services
           _buildMenuCard(
-            title: "Services",
+            title: "services".tr,
             subtitle: ParlorSession.serviceSubtitle,
             icon: Icons.spa_rounded,
             color: AppColors.primary,
@@ -67,8 +67,8 @@ class MenuView extends GetView<MenuController> {
 
           // 2. Products
           _buildMenuCard(
-            title: "Products",
-            subtitle: "Retail items, beauty kits & cosmetic stock",
+            title: "products".tr,
+            subtitle: "products_subtitle".tr,
             icon: Icons.inventory_2_rounded,
             color: const Color(0xFFC97A1E),
             onTap: () => Get.toNamed(Routes.PRODUCT_ITEM),
@@ -77,7 +77,7 @@ class MenuView extends GetView<MenuController> {
           // 3. Staff
           _buildMenuCard(
             title: "staff_master".tr,
-            subtitle: "Stylists, beauticians & team members",
+            subtitle: "staff_subtitle".tr,
             icon: Icons.people_alt_rounded,
             color: AppColors.secondary,
             onTap: () => Get.toNamed(Routes.STAFF),
@@ -86,7 +86,7 @@ class MenuView extends GetView<MenuController> {
           // 4. Orders
           _buildMenuCard(
             title: "orders".tr,
-            subtitle: "All client billing records & invoice logs",
+            subtitle: "orders_subtitle".tr,
             icon: Icons.receipt_long_rounded,
             color: const Color(0xFF1E7B68),
             onTap: () => Get.toNamed(Routes.ORDERS),
@@ -95,7 +95,7 @@ class MenuView extends GetView<MenuController> {
           // 5. Preparation
           _buildMenuCard(
             title: "preparation".tr,
-            subtitle: "Pre-service checklist for booked orders",
+            subtitle: "preparation_subtitle".tr,
             icon: Icons.auto_fix_high_rounded,
             color: const Color(0xFF6B46C1),
             onTap: () => Get.toNamed(Routes.ORDER_PREPARATION),
@@ -104,7 +104,7 @@ class MenuView extends GetView<MenuController> {
           // 6. Allocation
           _buildMenuCard(
             title: "allocation".tr,
-            subtitle: "Assign staff specialists to pending orders",
+            subtitle: "allocation_subtitle".tr,
             icon: Icons.assignment_ind_rounded,
             color: const Color(0xFF2563EB),
             onTap: () => Get.toNamed(Routes.ORDER_ALLOCATION),
@@ -113,8 +113,8 @@ class MenuView extends GetView<MenuController> {
           // 7. Super Admin (Only shown if admin)
           if (controller.isAdmin)
             _buildMenuCard(
-              title: "Admin Portal",
-              subtitle: "Parlor management & system controls",
+              title: "admin_portal".tr,
+              subtitle: "admin_subtitle".tr,
               icon: Icons.admin_panel_settings_rounded,
               color: AppColors.secondary,
               onTap: () => Get.toNamed(Routes.ADMIN),
