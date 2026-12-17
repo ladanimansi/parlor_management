@@ -94,10 +94,11 @@ class SplashView extends GetView<SplashController> {
                       children: [
                         Text(
                           "MANAGE  •  BOOK  •  GROW",
-                          style: GoogleFonts.cormorantGaramond(
-                            fontSize: 16,
+                          style: TextStyle(
+                            fontFamily: 'serif',
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 4.5,
+                            letterSpacing: 4.0,
                             color: AppColors.textPrimaryLight.withValues(
                               alpha: 0.85,
                             ),

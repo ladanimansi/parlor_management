@@ -178,15 +178,34 @@ class BookAppointmentController extends GetxController {
     'Nail Care',
     'Spa',
   ];
-  final statuses = [
-    'Waiting',
-    'Advance',
-    'InProgress',
-    'Confirm',
-    'Inquiry',
-    'Completed',
-    'Cancelled',
-  ];
+  /// Date-aware allowed statuses:
+  /// - Past dates: Completed, Cancelled
+  /// - Future dates: Advance, Inquiry
+  /// - Today: Live operational statuses
+  List<String> get statuses {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selectedDay = DateTime(
+      visitingDate.value.year,
+      visitingDate.value.month,
+      visitingDate.value.day,
+    );
+
+    if (selectedDay.isBefore(today)) {
+      return ['Completed', 'Cancelled'];
+    } else if (selectedDay.isAfter(today)) {
+      return ['Advance', 'Inquiry'];
+    }
+    return [
+      'Waiting',
+      'InProgress',
+      'Confirm',
+      'Inquiry',
+      'Advance',
+      'Completed',
+      'Cancelled',
+    ];
+  }
 
   @override
   void onInit() {
@@ -329,9 +348,16 @@ class BookAppointmentController extends GetxController {
 
     if (isFlowTypeAllowed(FlowTypeConstants.walkInOrders)) {
       selectedBookingType.value = FlowTypeConstants.walkInOrders;
-      selectedStatus.value = 'Waiting';
     } else {
       _ensureValidSelectedBookingType();
+    }
+    _syncStatusWithSelectedDate();
+  }
+
+  void _syncStatusWithSelectedDate() {
+    final allowed = statuses;
+    if (!allowed.contains(selectedStatus.value)) {
+      selectedStatus.value = allowed.first;
     }
   }
 
@@ -411,8 +437,12 @@ class BookAppointmentController extends GetxController {
     final selectedDay = DateTime(date.year, date.month, date.day);
     if (selectedDay.isAfter(today) ||
         selectedBookingType.value != 'Walk in orders') {
-      if (selectedStatus.value == 'Waiting') {
-        selectedStatus.value = 'Advance';
+      if (!statuses.contains(selectedStatus.value) || selectedStatus.value == 'Waiting') {
+        selectedStatus.value = statuses.contains('Advance') ? 'Advance' : statuses.first;
+      }
+    } else if (selectedDay.isBefore(today)) {
+      if (!statuses.contains(selectedStatus.value)) {
+        selectedStatus.value = statuses.first;
       }
     } else if (selectedDay.isAtSameMomentAs(today) &&
         selectedBookingType.value == 'Walk in orders') {
@@ -429,7 +459,7 @@ class BookAppointmentController extends GetxController {
 
   void updateBookingDate(DateTime date) {
     bookingDate.value = date;
-    visitingDate.value = date;
+    updateVisitingDate(date);
   }
 
   void updateBookingTime(TimeOfDay time) {
@@ -479,9 +509,9 @@ class BookAppointmentController extends GetxController {
     if (!isEdit.value) {
       selectedBookingType.value = type;
       if (type != 'Walk in orders') {
-        selectedStatus.value = 'Advance';
+        selectedStatus.value = statuses.contains('Advance') ? 'Advance' : statuses.first;
       } else {
-        selectedStatus.value = 'Waiting';
+        selectedStatus.value = statuses.contains('Waiting') ? 'Waiting' : statuses.first;
       }
     }
   }

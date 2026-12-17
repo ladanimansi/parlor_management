@@ -207,4 +207,21 @@ final Map<String, String> hi = {
   'search_service_hint': 'सेवा खोजें...',
   'add_category': 'श्रेणी जोड़ें',
   'done': 'पूर्ण',
+
+  // Dashboard UI
+  'today': 'आज',
+  'week': 'सप्ताह',
+  'month': 'माह',
+  'revenue': 'कुल राशि',
+  'pending': 'बाकी',
+  'no_appointments_sub': 'इस तारीख के लिए वॉक-इन या एडवांस बुकिंग जोड़ने के लिए नीचे टैप करें।',
+  'book_order': 'ऑर्डर बुक करें',
+  'upcoming_bookings': 'आगामी बुकिंग',
+  'quick_actions': 'त्वरित विकल्प',
+  'no_orders_selected_date': 'इस तारीख पर कोई अपॉइंटमेंट नहीं है',
+  'all_filter': 'सभी',
+  'show_all_orders': 'सभी ऑर्डर दिखाएं',
+  'delete_order': 'ऑर्डर हटाएं',
+  'confirm_delete_order': 'क्या आप वाकई इस ऑर्डर को हटाना चाहते हैं?',
+  'order_deleted': 'ऑर्डर सफलतापूर्वक हटाया गया',
 };

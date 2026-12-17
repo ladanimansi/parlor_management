@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/custom_widgets/custom_card.dart';
 import '../../core/translations/dynamic_translation_service.dart';
 import '../../core/translations/translation_service.dart';
 import '../../data/models/appointment_model.dart';
 import '../../routes/app_routes.dart';
-import '../services/services_controller.dart';
 import 'orders_controller.dart';
 
 class OrdersView extends GetView<OrdersController> {
@@ -380,6 +379,52 @@ class OrdersView extends GetView<OrdersController> {
               ),
             ),
           ),
+          SizedBox(width: 34),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDeleteOrder(BuildContext context, AppointmentModel order) {
+    final clientLabel = order.clientName.trim().isEmpty
+        ? "walkin_client".tr
+        : order.clientName.trim();
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          "delete_order".tr,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          "${"confirm_delete_order".tr}\n($clientLabel)",
+          style: TextStyle(fontSize: 13.5, color: Colors.grey.shade700),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text("cancel".tr, style: TextStyle(color: Colors.grey.shade600)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () {
+              controller.deleteAppointment(order.id);
+              Get.back();
+              Get.snackbar(
+                "success".tr,
+                "order_deleted".tr,
+                snackPosition: SnackPosition.BOTTOM,
+                backgroundColor: AppColors.success.withValues(alpha: 0.12),
+                colorText: AppColors.success,
+              );
+            },
+            child: Text("delete".tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
         ],
       ),
     );
@@ -448,18 +493,52 @@ class OrdersView extends GetView<OrdersController> {
 
               const SizedBox(width: 8),
 
-              // Column 2: Services
+              // Column 2: Services + Date
               Expanded(
                 flex: 3,
-                child: Text(
-                  order.serviceName.isEmpty ? "General Service" : order.serviceName,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade800,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Obx(() {
+                      final _ = DynamicTranslationService.cacheVersion.value;
+                      final displayService = order.serviceName.isEmpty
+                          ? "General Service"
+                          : DynamicTranslationService.translate(order.serviceName);
+                      return Text(
+                        displayService,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey.shade800,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    }),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 10.5,
+                          color: AppColors.primary.withValues(alpha: 0.75),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            DateFormat('dd MMM yyyy').format(order.visitingDateTime),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: Colors.grey.shade600,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
 
@@ -477,7 +556,7 @@ class OrdersView extends GetView<OrdersController> {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      statusText,
+                      statusText.replaceAll('\n', ' '),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -487,6 +566,22 @@ class OrdersView extends GetView<OrdersController> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                ),
+              ),
+
+              // Delete Action
+              SizedBox(
+                width: 34,
+                child: IconButton(
+                  tooltip: "delete_order".tr,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error.withValues(alpha: 0.85),
+                    size: 20,
+                  ),
+                  onPressed: () => _confirmDeleteOrder(context, order),
                 ),
               ),
             ],

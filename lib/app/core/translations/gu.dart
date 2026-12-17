@@ -207,4 +207,21 @@ final Map<String, String> gu = {
   'search_service_hint': 'સેવા શોધો...',
   'add_category': 'શ્રેણી ઉમેરો',
   'done': 'પૂર્ણ',
+
+  // Dashboard UI
+  'today': 'આજ',
+  'week': 'અઠવાડિયું',
+  'month': 'મહિનો',
+  'revenue': 'કુલ રકમ',
+  'pending': 'બાકી',
+  'no_appointments_sub': 'આ તારીખ માટે વૉક-ઇન અથવા એડવાન્સ બુકિંગ ઉમેરવા નીચે ટૅપ કરો.',
+  'book_order': 'ઓર્ડર બુક કરો',
+  'upcoming_bookings': 'આગામી બુકિંગ',
+  'quick_actions': 'ઝડપી વિકલ્પો',
+  'no_orders_selected_date': 'આ તારીખે કોઈ એપોઇન્ટમેન્ટ નથી',
+  'all_filter': 'બધા',
+  'show_all_orders': 'બધા ઓર્ડર બતાવો',
+  'delete_order': 'ઓર્ડર દૂર કરો',
+  'confirm_delete_order': 'શું તમે ખરેખર આ ઓર્ડર દૂર કરવા માંગો છો?',
+  'order_deleted': 'ઓર્ડર સફળતાપૂર્વક દૂર કરવામાં આવ્યો',
 };

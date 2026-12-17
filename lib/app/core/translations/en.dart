@@ -207,4 +207,21 @@ final Map<String, String> en = {
   'search_service_hint': 'Search service...',
   'add_category': 'Add Category',
   'done': 'Done',
+
+  // Dashboard UI
+  'today': 'Today',
+  'week': 'Week',
+  'month': 'Month',
+  'revenue': 'Total',
+  'pending': 'Pending',
+  'no_appointments_sub': 'Tap below to book a walk-in or advance order for this date.',
+  'book_order': 'Book Order',
+  'upcoming_bookings': 'Upcoming Bookings',
+  'quick_actions': 'Quick Actions',
+  'no_orders_selected_date': 'No appointments on this date',
+  'all_filter': 'All',
+  'show_all_orders': 'Show All Orders',
+  'delete_order': 'Delete Order',
+  'confirm_delete_order': 'Are you sure you want to delete this order?',
+  'order_deleted': 'Order deleted successfully',
 };

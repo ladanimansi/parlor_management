@@ -1217,13 +1217,18 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
       child: Obx(
         () {
           final lang = TranslationService.currentLangRx.value;
-          final validStatus = controller.statuses.contains(controller.selectedStatus.value)
-              ? controller.selectedStatus.value
-              : 'Waiting';
+          final allowedStatuses = List<String>.from(controller.statuses);
+          final currentStatus = controller.selectedStatus.value;
+          if (currentStatus.isNotEmpty && !allowedStatuses.contains(currentStatus)) {
+            allowedStatuses.add(currentStatus);
+          }
+          final validStatus = allowedStatuses.contains(currentStatus)
+              ? currentStatus
+              : allowedStatuses.first;
           return DropdownButtonFormField<String>(
-            key: ValueKey('booking_status_dd_${validStatus}_$lang'),
+            key: ValueKey('booking_status_dd_${validStatus}_${allowedStatuses.join(",")}_$lang'),
             initialValue: validStatus,
-            items: controller.statuses.map((s) {
+            items: allowedStatuses.map((s) {
               final dummyApp = AppointmentModel(
                 id: '',
                 clientName: '',
